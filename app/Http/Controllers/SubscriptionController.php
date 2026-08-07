@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CurrencyRate;
 use App\Models\Subscription;
-use App\Models\Vendor;
 use App\Models\SubscriptionReminder;
+use App\Models\Vendor;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
 
 class SubscriptionController extends Controller
 {
@@ -17,12 +18,38 @@ class SubscriptionController extends Controller
             ->with('vendor')
             ->latest('created_at')
             ->paginate(15);
-        return view('subscriptions.index', compact('subscriptions'));
+
+        $activeCount = Auth::user()->subscriptions()->where('is_active', true)->count();
+
+        $monthlySpend = Auth::user()->subscriptions()
+            ->where('is_active', true)
+            ->get()
+            ->filter(fn ($s) => $s->billing_period === 'monthly')
+            ->sum(fn ($s) => $this->toUsd($s));
+
+        return view('subscriptions.index', [
+            'subscriptions' => $subscriptions,
+            'totalCount' => $subscriptions->total(),
+            'activeCount' => $activeCount,
+            'monthlySpend' => round($monthlySpend, 2),
+        ]);
+    }
+
+    private function toUsd(Subscription $subscription): float
+    {
+        if ($subscription->currency === 'USD') {
+            return (float) $subscription->amount;
+        }
+
+        $converted = CurrencyRate::convert($subscription->amount, $subscription->currency, 'USD');
+
+        return $converted ?? (float) $subscription->amount;
     }
 
     public function create()
     {
         $vendors = Vendor::all();
+
         return view('subscriptions.create', compact('vendors'));
     }
 
@@ -70,6 +97,7 @@ class SubscriptionController extends Controller
             abort(403);
         }
         $subscription->load('vendor', 'reminder');
+
         return view('subscriptions.show', compact('subscription'));
     }
 
@@ -79,6 +107,7 @@ class SubscriptionController extends Controller
             abort(403);
         }
         $vendors = Vendor::all();
+
         return view('subscriptions.edit', compact('subscription', 'vendors'));
     }
 
@@ -110,6 +139,14 @@ class SubscriptionController extends Controller
 
         $subscription->update($validated);
 
+        // Re-arm the reminder so it fires again for the new billing cycle.
+        if ($subscription->reminder) {
+            $subscription->reminder->update([
+                'is_notified' => false,
+                'notified_at' => null,
+            ]);
+        }
+
         return redirect()->route('subscriptions.show', $subscription)
             ->with('success', 'Subscription updated successfully.');
     }
@@ -120,6 +157,7 @@ class SubscriptionController extends Controller
             abort(403);
         }
         $subscription->delete();
+
         return redirect()->route('subscriptions.index')
             ->with('success', 'Subscription deleted successfully.');
     }

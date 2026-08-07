@@ -8,4 +8,156 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Brand scale — indigo/violet family */
+    --color-brand-50: oklch(0.97 0.014 254.6);
+    --color-brand-100: oklch(0.93 0.034 272.8);
+    --color-brand-200: oklch(0.87 0.065 274);
+    --color-brand-300: oklch(0.78 0.115 274.7);
+    --color-brand-400: oklch(0.67 0.182 276.9);
+    --color-brand-500: oklch(0.585 0.233 277.1);
+    --color-brand-600: oklch(0.511 0.262 276.97);
+    --color-brand-700: oklch(0.457 0.24 277.02);
+    --color-brand-800: oklch(0.398 0.195 277.36);
+    --color-brand-900: oklch(0.359 0.144 278.7);
+
+    --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06);
+    --shadow-card-hover: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 6px -1px rgb(15 23 42 / 0.05);
+
+    --animate-fade-up: fade-up 0.45s ease-out both;
+    --animate-fade-in: fade-in 0.3s ease-out both;
+
+    @keyframes fade-up {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+}
+
+@layer components {
+    /* ---------- Cards ---------- */
+    .card {
+        @apply bg-white rounded-2xl border border-slate-200/80 shadow-card;
+    }
+
+    .card-pad {
+        @apply p-5 sm:p-6;
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn, .btn-primary, .btn-secondary, .btn-danger, .btn-ghost {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+    }
+
+    .btn-primary {
+        @apply bg-brand-600 text-white shadow-sm hover:bg-brand-700 hover:shadow active:bg-brand-800 focus-visible:ring-brand-500;
+    }
+
+    .btn-secondary {
+        @apply bg-white text-slate-700 border border-slate-300 shadow-sm hover:bg-slate-50 hover:text-slate-900 focus-visible:ring-slate-400;
+    }
+
+    .btn-danger {
+        @apply bg-rose-600 text-white shadow-sm hover:bg-rose-700 focus-visible:ring-rose-500;
+    }
+
+    .btn-ghost {
+        @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-400;
+    }
+
+    .btn-sm {
+        @apply px-3 py-1.5 text-xs rounded-lg;
+    }
+
+    /* ---------- Forms ---------- */
+    .label {
+        @apply block text-sm font-medium text-slate-700 mb-1.5;
+    }
+
+    .input {
+        @apply w-full rounded-xl border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 disabled:bg-slate-50;
+    }
+
+    .input-error {
+        @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/25;
+    }
+
+    .field-error {
+        @apply mt-1.5 text-xs font-medium text-rose-600;
+    }
+
+    .hint {
+        @apply mt-1.5 text-xs text-slate-500;
+    }
+
+    /* ---------- Badges ---------- */
+    .badge, .badge-green, .badge-red, .badge-amber, .badge-slate, .badge-brand, .badge-violet {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap;
+    }
+
+    .badge-green {
+        @apply bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20;
+    }
+
+    .badge-red {
+        @apply bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20;
+    }
+
+    .badge-amber {
+        @apply bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20;
+    }
+
+    .badge-slate {
+        @apply bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-500/15;
+    }
+
+    .badge-brand {
+        @apply bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-600/20;
+    }
+
+    .badge-violet {
+        @apply bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-600/20;
+    }
+
+    /* ---------- Tables ---------- */
+    .th {
+        @apply px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500;
+    }
+
+    .td {
+        @apply px-4 py-3.5 text-sm text-slate-700;
+    }
+}
+
+/* Thin, subtle scrollbars for the sidebar */
+.scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(71 85 105 / 0.5) transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+    width: 5px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: rgb(71 85 105 / 0.5);
+    border-radius: 9999px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
 }

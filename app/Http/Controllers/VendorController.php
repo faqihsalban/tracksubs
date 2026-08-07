@@ -10,6 +10,7 @@ class VendorController extends Controller
     public function index()
     {
         $vendors = Vendor::withCount('subscriptions')->paginate(15);
+
         return view('vendors.index', compact('vendors'));
     }
 
@@ -34,7 +35,9 @@ class VendorController extends Controller
 
     public function show(Vendor $vendor)
     {
+        $vendor->loadCount('subscriptions');
         $vendor->load('subscriptions');
+
         return view('vendors.show', compact('vendor'));
     }
 
@@ -46,7 +49,7 @@ class VendorController extends Controller
     public function update(Request $request, Vendor $vendor)
     {
         $validated = $request->validate([
-            'name' => 'required|unique:vendors,name,' . $vendor->id . '|string|max:255',
+            'name' => 'required|unique:vendors,name,'.$vendor->id.'|string|max:255',
             'description' => 'nullable|string',
             'website' => 'nullable|url',
         ]);
@@ -60,6 +63,7 @@ class VendorController extends Controller
     public function destroy(Vendor $vendor)
     {
         $vendor->delete();
+
         return redirect()->route('vendors.index')
             ->with('success', 'Vendor deleted successfully.');
     }
