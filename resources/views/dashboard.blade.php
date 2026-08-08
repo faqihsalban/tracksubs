@@ -41,12 +41,35 @@
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ $greeting }}, {{ Auth::user()->name }} 👋</h1>
                 <p class="mt-1 text-sm text-slate-500">{{ now()->format('l, F j, Y') }} — here's how your subscriptions are looking.</p>
             </div>
-            <a href="{{ route('subscriptions.index') }}" class="btn-secondary btn-sm self-start sm:self-auto">
-                View all subscriptions
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-3.5 w-3.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
-                </svg>
-            </a>
+            <div class="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+                <div class="text-xs font-medium text-slate-500">
+                    @if ($usdToIdrRate !== null)
+                        <span class="font-semibold text-slate-700">USD/IDR</span> {{ number_format($usdToIdrRate, 0, ',', '.') }}
+                    @else
+                        <span class="text-slate-400">USD/IDR unavailable</span>
+                    @endif
+                </div>
+                {{-- Display currency selector --}}
+                <form action="{{ route('dashboard') }}" method="GET" class="flex items-center gap-2">
+                    <label for="display-currency" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Display</label>
+                    <div class="relative">
+                        <select id="display-currency" name="currency" onchange="this.form.submit()"
+                                class="input !w-auto appearance-none !pe-9 !py-2 text-sm font-semibold">
+                            <option value="USD" {{ $displayCurrency === 'USD' ? 'selected' : '' }}>USD $</option>
+                            <option value="IDR" {{ $displayCurrency === 'IDR' ? 'selected' : '' }}>IDR Rp</option>
+                        </select>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                        </svg>
+                    </div>
+                </form>
+                <a href="{{ route('subscriptions.index') }}" class="btn-secondary btn-sm">
+                    View all subscriptions
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-3.5 w-3.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/>
+                    </svg>
+                </a>
+            </div>
         </div>
 
         @if ($totalSubscriptions > 0)
@@ -78,10 +101,10 @@
                         </span>
                         <div class="min-w-0">
                             <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Avg Monthly Spend</p>
-                            <p class="mt-0.5 text-2xl font-bold text-slate-900">${{ number_format($monthlyAverage, 2) }}</p>
+                            <p class="mt-0.5 text-2xl font-bold text-slate-900">{{ $formatMoney($monthlyAverage) }}</p>
                         </div>
                     </div>
-                    <p class="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">${{ number_format($totalMonthly, 2) }}/mo in monthly plans</p>
+                    <p class="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">{{ $formatMoney($totalMonthly) }}/mo in monthly plans</p>
                 </div>
 
                 <div class="card card-pad animate-fade-up" style="animation-delay: 120ms">
@@ -93,10 +116,10 @@
                         </span>
                         <div class="min-w-0">
                             <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Estimated Annual Cost</p>
-                            <p class="mt-0.5 text-2xl font-bold text-slate-900">${{ number_format($estimatedAnnualCost, 2) }}</p>
+                            <p class="mt-0.5 text-2xl font-bold text-slate-900">{{ $formatMoney($estimatedAnnualCost) }}</p>
                         </div>
                     </div>
-                    <p class="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">${{ number_format($totalYearly, 2) }}/yr in yearly plans</p>
+                    <p class="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">{{ $formatMoney($totalYearly) }}/yr in yearly plans</p>
                 </div>
 
                 <div class="card card-pad animate-fade-up" style="animation-delay: 180ms">
@@ -143,8 +166,8 @@
                                             stroke-dashoffset="{{ $segment['dashoffset'] }}" />
                                 @endforeach
                             </svg>
-                            <div class="absolute inset-0 flex flex-col items-center justify-center">
-                                <span class="text-lg font-bold text-slate-900">${{ number_format($estimatedAnnualCost, 0) }}</span>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center px-2 text-center">
+                                <span class="{{ $displayCurrency === 'IDR' ? 'text-sm' : 'text-lg' }} font-bold leading-tight text-slate-900">{{ $formatMoney($estimatedAnnualCost) }}</span>
                                 <span class="text-[11px] font-medium text-slate-400">per year</span>
                             </div>
                         </div>
@@ -154,7 +177,7 @@
                                 <li class="flex items-center gap-2.5 text-sm">
                                     <span class="h-2.5 w-2.5 rounded-full" style="background-color: {{ $segment['color'] }}"></span>
                                     <span class="capitalize text-slate-600">{{ str_replace('-', ' ', $segment['period']) }}</span>
-                                    <span class="ms-auto font-semibold text-slate-900">${{ number_format($segment['value'], 0) }}</span>
+                                    <span class="ms-auto font-semibold text-slate-900">{{ $formatMoney($segment['value']) }}</span>
                                 </li>
                             @endforeach
                             @if ($periodTotal <= 0)
@@ -184,7 +207,7 @@
                                 <div class="mb-1.5 flex items-center gap-2">
                                     <x-avatar :name="$vendorName" class="h-6 w-6 text-[9px]" />
                                     <span class="text-sm font-medium text-slate-700">{{ $vendorName }}</span>
-                                    <span class="ms-auto text-sm font-semibold text-slate-900">${{ number_format($amount, 0) }}</span>
+                                    <span class="ms-auto text-sm font-semibold text-slate-900">{{ $formatMoney($amount) }}</span>
                                     <span class="w-12 text-right text-xs text-slate-400">{{ number_format($share, 1) }}%</span>
                                 </div>
                                 <div class="h-2 overflow-hidden rounded-full bg-slate-100">
@@ -221,7 +244,7 @@
                                     <span class="block text-xs text-slate-400">{{ $subscription->next_billing_date?->format('M d, Y') }}</span>
                                 </span>
                                 <span class="text-right">
-                                    <span class="block text-sm font-semibold text-slate-900">{{ $subscription->currency }} {{ number_format($subscription->amount, 0) }}</span>
+                                    <span class="block text-sm font-semibold text-slate-900">{{ $formatMoney($subscription->usd_amount) }}</span>
                                     <span class="{{ $badgeClass }} mt-1 !px-2 !py-0.5 text-[10px]">{{ $days }} day{{ $days === 1 ? '' : 's' }}</span>
                                 </span>
                             </a>
@@ -271,7 +294,7 @@
                                             </a>
                                         </td>
                                         <td class="td text-slate-500">{{ $subscription->vendor->name }}</td>
-                                        <td class="td font-semibold text-slate-900">{{ $subscription->currency }} {{ number_format($subscription->amount, 2) }}</td>
+                                        <td class="td font-semibold text-slate-900">{{ $formatMoney($subscription->usd_amount) }}</td>
                                         <td class="td"><span class="badge-slate">{{ ucfirst(str_replace('-', ' ', $subscription->billing_period)) }}</span></td>
                                         <td class="td">
                                             @if ($subscription->is_active)

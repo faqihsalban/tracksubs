@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\CurrencyConverter;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // Send subscription renewal reminders once a day.
         $schedule->command('subscriptions:send-reminders')
             ->dailyAt('09:00')
+            ->withoutOverlapping();
+
+        // Refresh exchange rates once a day (the API updates rates daily).
+        $schedule->call(fn () => CurrencyConverter::updateRates())
+            ->name('currency-rates-refresh')
+            ->dailyAt('01:00')
             ->withoutOverlapping();
     })
     ->withMiddleware(function (Middleware $middleware): void {

@@ -4,13 +4,34 @@ namespace App\Http\Controllers;
 
 use App\Models\CurrencyRate;
 use App\Models\Subscription;
+use App\Services\CurrencyConverter;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    private const SUPPORTED_DISPLAY_CURRENCIES = ['USD', 'IDR'];
+
+    private string $displayCurrency = 'USD';
+
+    public function index(Request $request): View|RedirectResponse
     {
+        // Persist a display-currency selection coming from the dashboard selector.
+        if ($request->filled('currency')) {
+            $request->validate(['currency' => 'in:USD,IDR']);
+            session(['display_currency' => $request->currency]);
+
+            return redirect()->route('dashboard');
+        }
+
+        $this->displayCurrency = session('display_currency', 'USD');
+
+        if (! in_array($this->displayCurrency, self::SUPPORTED_DISPLAY_CURRENCIES, true)) {
+            $this->displayCurrency = 'USD';
+        }
+
         $user = Auth::user();
         $subscriptions = $user->subscriptions()->with('vendor')->latest('created_at')->get();
 
@@ -25,7 +46,7 @@ class DashboardController extends Controller
             ->filter(fn ($s) => $s->is_active && $s->billing_period === 'yearly')
             ->sum(fn ($s) => $this->convertToBaseAmount($s));
 
-        // Estimated annual cost across all active subscriptions
+        // Estimated annual cost across all active subscriptions (USD base)
         $estimatedAnnualCost = $subscriptions
             ->filter(fn ($s) => $s->is_active)
             ->sum(fn ($s) => $this->convertToBaseAmount($s) * $this->getMultiplier($s->billing_period));
@@ -72,11 +93,25 @@ class DashboardController extends Controller
         // Most recently added subscriptions
         $recentSubscriptions = $subscriptions->take(5);
 
+        // Attach the USD base to per-subscription rows so the view can
+        // display them in the selected currency.
+        $upcomingSubscriptions->each(fn ($s) => $s->usd_amount = $this->convertToBaseAmount($s));
+        $recentSubscriptions->each(fn ($s) => $s->usd_amount = $this->convertToBaseAmount($s));
+
+        $formatMoney = fn (float $usdAmount): string => $this->formatInDisplayCurrency($usdAmount);
+        $usdToIdrRate = CurrencyRate::where('from_currency', 'USD')
+            ->where('to_currency', 'IDR')
+            ->value('rate');
+
         return view('dashboard', [
             'subscriptions' => $subscriptions,
+            'displayCurrency' => $this->displayCurrency,
+            'formatMoney' => $formatMoney,
+            'usdToIdrRate' => $usdToIdrRate !== null ? (float) $usdToIdrRate : null,
             'activeSubscriptions' => $activeSubscriptions,
             'inactiveSubscriptions' => $inactiveSubscriptions,
             'totalSubscriptions' => $subscriptions->count(),
+            // Aggregates stay in USD base; the view converts via $formatMoney().
             'totalMonthly' => round($totalMonthly, 2),
             'totalYearly' => round($totalYearly, 2),
             'estimatedAnnualCost' => round($estimatedAnnualCost, 2),
@@ -88,7 +123,6 @@ class DashboardController extends Controller
             'vendorSpend' => $vendorSpend,
             'maxVendorSpend' => $maxVendorSpend,
             'recentSubscriptions' => $recentSubscriptions,
-            'subscriptionsByVendor' => $subscriptions->where('is_active', true)->groupBy('vendor.name'),
         ]);
     }
 
@@ -111,5 +145,15 @@ class DashboardController extends Controller
             'one-time' => 1,
             default => 1,
         };
+    }
+
+    private function toDisplayAmount(float $usdAmount): float
+    {
+        return CurrencyConverter::convert($usdAmount, 'USD', $this->displayCurrency) ?? $usdAmount;
+    }
+
+    private function formatInDisplayCurrency(float $usdAmount): string
+    {
+        return CurrencyConverter::format($this->toDisplayAmount($usdAmount), $this->displayCurrency);
     }
 }

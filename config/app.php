@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'exchange_rate_api_key' => env('EXCHANGE_RATE_API_KEY'),
+
 ];
