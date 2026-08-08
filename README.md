@@ -1,58 +1,184 @@
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# TrackSubs
 
-## About Laravel
+A personal subscription tracker built with **Laravel 13**, **Breeze**, **Tailwind CSS v4**, and **Alpine.js**. Track your subscriptions across vendors, keep an eye on renewals, get reminded before payments are due, and see your spending at a glance — all in your preferred currency.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- 🔐 **Authentication** — Breeze-powered login, registration, email verification, and password reset.
+- 📦 **Subscriptions** — Full CRUD for subscriptions with name, description, amount, currency (USD / IDR), billing period (monthly / yearly / one-time), start/end dates, and automatic next-billing-date calculation.
+- 🏢 **Vendors** — Manage the services you subscribe to, each owned by a user with its own website and description.
+- ⏰ **Reminders** — Create per-subscription reminders (`days_before`), view a reminders center with status tabs (pending / due / sent / missed), and get daily email notifications before renewals.
+- 📊 **Executive dashboard** — KPI cards (monthly/annual spend), billing-period donut chart, vendor spend bars, upcoming renewals, and recent subscriptions.
+- 💱 **Currency conversion** — Session-persisted USD/IDR display toggle, with rates auto-refreshed via the ExchangeRate-API (v6) and locale-aware formatting (`$1,234.56` / `Rp 1.234.567`).
+- ⚙️ **Scheduled reminders** — Laravel scheduler sends reminder emails daily at 09:00 via the `subscriptions:send-reminders` command (no cron needed locally — runs with `schedule:work`).
+- 🎨 **Custom design system** — Indigo/violet/fuchsia `@theme` palette, reusable `.card` / `.btn-*` / `.input` / `.badge-*` component classes, responsive sidebar layout, and dependency-free SVG charts.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+| Layer        | Technology                                   |
+| ------------ | -------------------------------------------- |
+| Framework    | Laravel 13 (PHP ^8.3)                        |
+| Frontend     | Blade + Tailwind CSS v4 + Alpine.js (Vite)   |
+| Auth         | Laravel Breeze                               |
+| Database     | SQLite (default), Eloquent ORM               |
+| Queue        | Database driver (`QUEUE_CONNECTION=database`)|
+| Mail         | Log driver by default (`MAIL_MAILER=log`)    |
+| Dev tooling  | Laravel Pint, Pail, Tinker, Boost            |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Requirements
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **PHP** ≥ 8.3 (with SQLite, GD, and other common extensions)
+- **Composer** ≥ 2
+- **Node.js** ≥ 20 and **npm** (for Vite / Tailwind)
+- Optionally [Laravel Herd](https://herd.laravel.com/) (or `php artisan serve`) to run the app locally
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Quick Start
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+The fastest way to get up and running — this runs the full install, configures `.env`, generates an app key, migrates the database, and builds the frontend:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer run setup
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+This is equivalent to:
 
-## Contributing
+```bash
+composer install
+cp .env.example .env          # or copy manually
+php artisan key:generate
+php artisan migrate
+npm install
+npm run build
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Then start the app:
 
-## Code of Conduct
+```bash
+composer run dev
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+This launches everything concurrently: the web server, the queue worker, Laravel Pail (log tail), and the Vite dev server.
 
-## Security Vulnerabilities
+Visit **http://127.0.0.1:8000** and register an account — or use the seeded demo account below.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Manual Setup
+
+Prefer to do it step by step? Follow the steps in the table above individually:
+
+```bash
+# 1. Install PHP & JS dependencies
+composer install
+npm install
+
+# 2. Environment configuration
+cp .env.example .env
+php artisan key:generate
+
+# 3. Database (SQLite file is created automatically; otherwise set DB_* in .env)
+php artisan migrate
+
+# 4. Seed demo data (optional but recommended)
+php artisan db:seed
+
+# 5. Build assets
+npm run build          # production build
+# or, for development with hot reload:
+npm run dev
+
+# 6. Serve the app
+php artisan serve      # http://127.0.0.1:8000
+```
+
+> **Tip:** if you use Laravel Herd, the site is served automatically at `http://tracksubs.test`.
+
+## Demo Data & Test Login
+
+Running `php artisan db:seed` creates:
+
+- A **test user**: `test@example.com` (password is `password` by default — check `database/seeders/DatabaseSeeder.php`)
+- Seeded **currency rates** (USD↔IDR)
+- A starter set of **vendors**
+
+## Configuration
+
+Copy `.env.example` to `.env` and review these variables:
+
+| Variable                | Default            | Purpose                                             |
+| ----------------------- | ------------------ | --------------------------------------------------- |
+| `APP_NAME`              | `Laravel`          | App name shown in the UI and emails                 |
+| `APP_URL`               | `http://localhost` | Base URL used for links and assets                  |
+| `DB_CONNECTION`         | `sqlite`           | Database driver (SQLite out of the box)             |
+| `QUEUE_CONNECTION`      | `database`         | Queue driver used by the reminder mailer            |
+| `MAIL_MAILER`           | `log`              | `log` writes emails to `storage/logs/laravel.log`; switch to `smtp` for real sends |
+| `EXCHANGERATE_API_KEY`  | *(empty)*          | Free key from [exchangerate-api.com](https://www.exchangerate-api.com/) to auto-refresh currency rates |
+
+> 💡 **Email:** with `MAIL_MAILER=log`, reminder emails are written to `storage/logs/laravel.log` instead of being sent — perfect for local development. Configure `MAIL_*` with a real SMTP provider for production.
+
+> 💱 **Currency:** without an `EXCHANGERATE_API_KEY`, the app falls back to the seeded/stored rates, so all features keep working offline.
+
+## Scheduled Reminders
+
+The daily reminder command is registered in `bootstrap/app.php`:
+
+- **Locally (no cron):** run `php artisan schedule:work` — a long-running process that ticks every minute. It's already included in `composer run dev`.
+- **Production:** add the standard cron entry:
+
+  ```cron
+  * * * * * cd /path-to-your-project && php artisan schedule:run >> /dev/null 2>&1
+  ```
+
+Verify the schedule with:
+
+```bash
+php artisan schedule:list
+```
+
+Sends are logged (mail log) and the reminders center shows the last scheduler run/sent timestamps.
+
+## Useful Artisan Commands
+
+```bash
+php artisan route:list          # list all routes
+php artisan schedule:list       # show scheduled tasks
+php artisan queue:listen        # process queued jobs (e.g. mails)
+php artisan tinker              # interactive REPL
+php artisan db:seed             # seed demo data
+php artisan pail                # tail the application logs
+vendor/bin/pint                 # format code (Laravel Pint)
+npm run build                   # build frontend assets
+npm run dev                     # Vite dev server with hot reload
+```
+
+## Testing
+
+```bash
+php artisan test
+```
+
+The test suite covers the core features. Factories are available for `User`, `Subscription`, `Vendor`, and reminders.
+
+## Project Structure
+
+```
+app/
+├── Http/Controllers/    # Web controllers (dashboard, subscriptions, vendors, reminders)
+├── Models/              # Eloquent models (User, Subscription, Vendor, SubscriptionReminder, CurrencyRate)
+├── Notifications/       # Mail notifications (reminder emails)
+└── Services/            # CurrencyConverter (convert + locale-aware format)
+bootstrap/app.php        # App config, routing, middleware, scheduler
+database/
+├── factories/           # Model factories
+├── migrations/          # Schema migrations
+└── seeders/             # Demo data (user, currency rates, vendors)
+resources/
+├── css/app.css          # Tailwind v4 @theme + component classes (design system)
+├── js/app.js            # Alpine.js bootstrap
+└── views/               # Blade templates (layouts, dashboard, CRUD pages)
+routes/web.php           # Web routes
+```
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+TrackSubs is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
