@@ -4,6 +4,8 @@
 
 A personal subscription tracker built with **Laravel 13**, **Breeze**, **Tailwind CSS v4**, and **Alpine.js**. Track your subscriptions across vendors, keep an eye on renewals, get reminded before payments are due, and see your spending at a glance — all in your preferred currency.
 
+URL : https://tracksubs.quem-studio.com
+
 ## Features
 
 - 🔐 **Authentication** — Breeze-powered login, registration, email verification, and password reset.
