@@ -238,7 +238,7 @@
                                 $badgeClass = $days <= 3 ? 'badge-red' : ($days <= 7 ? 'badge-amber' : 'badge-slate');
                             @endphp
                             <a href="{{ route('subscriptions.show', $subscription) }}" class="group flex items-center gap-3 py-3">
-                                <x-avatar :name="$subscription->vendor->name" class="h-9 w-9 text-[10px]" />
+                                <x-avatar :name="$subscription->vendor?->name" class="h-9 w-9 text-[10px]" />
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate text-sm font-semibold text-slate-800 group-hover:text-brand-600">{{ $subscription->name }}</span>
                                     <span class="block text-xs text-slate-400">{{ $subscription->next_billing_date?->format('M d, Y') }}</span>
@@ -289,11 +289,11 @@
                                     <tr class="group hover:bg-slate-50/70">
                                         <td class="td">
                                             <a href="{{ route('subscriptions.show', $subscription) }}" class="flex items-center gap-3">
-                                                <x-avatar :name="$subscription->vendor->name" class="h-8 w-8 text-[10px]" />
+                                                <x-avatar :name="$subscription->vendor?->name" class="h-8 w-8 text-[10px]" />
                                                 <span class="font-semibold text-slate-800 group-hover:text-brand-600">{{ $subscription->name }}</span>
                                             </a>
                                         </td>
-                                        <td class="td text-slate-500">{{ $subscription->vendor->name }}</td>
+                                        <td class="td text-slate-500">{{ $subscription->vendor?->name }}</td>
                                         <td class="td font-semibold text-slate-900">{{ $formatMoney($subscription->usd_amount) }}</td>
                                         <td class="td"><span class="badge-slate">{{ ucfirst(str_replace('-', ' ', $subscription->billing_period)) }}</span></td>
                                         <td class="td">

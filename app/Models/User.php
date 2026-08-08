@@ -37,6 +37,11 @@ class User extends Authenticatable
         return $this->hasMany(Subscription::class);
     }
 
+    public function vendors(): HasMany
+    {
+        return $this->hasMany(Vendor::class);
+    }
+
     public function reminders(): HasManyThrough
     {
         return $this->hasManyThrough(

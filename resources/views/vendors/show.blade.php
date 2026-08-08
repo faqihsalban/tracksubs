@@ -39,7 +39,7 @@
                         Edit
                     </a>
                     <form action="{{ route('vendors.destroy', $vendor) }}" method="POST"
-                          onsubmit="return confirm('Delete vendor &quot;{{ $vendor->name }}&quot;? Associated subscriptions will be kept.')">
+                          onsubmit="return confirm(@js('Delete vendor "'.$vendor->name.'"? Associated subscriptions will be kept.'))">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn-danger btn-sm">

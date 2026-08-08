@@ -128,8 +128,8 @@
                                     </td>
                                     <td class="td">
                                         <span class="inline-flex items-center gap-2 text-slate-500">
-                                            <x-avatar :name="$reminder->subscription->vendor->name" class="h-6 w-6 text-[9px]" />
-                                            {{ $reminder->subscription->vendor->name }}
+                                            <x-avatar :name="$reminder->subscription->vendor?->name" class="h-6 w-6 text-[9px]" />
+                                            {{ $reminder->subscription->vendor?->name }}
                                         </span>
                                     </td>
                                     <td class="td">
@@ -157,7 +157,7 @@
                                                 </svg>
                                             </a>
                                             <form action="{{ route('reminders.destroy', $reminder) }}" method="POST"
-                                                  onsubmit="return confirm('Remove the reminder for &quot;{{ $reminder->subscription->name }}&quot;?')">
+                                                  onsubmit="return confirm(@js('Remove the reminder for "'.$reminder->subscription->name.'"?'))">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn-ghost btn-sm !text-rose-600 hover:!bg-rose-50" title="Delete reminder">
@@ -191,12 +191,12 @@
                          data-reminder-row-m
                          class="card card-pad !p-4">
                         <div class="flex items-center gap-3">
-                            <x-avatar :name="$reminder->subscription->vendor->name" class="h-10 w-10 text-xs" />
+                            <x-avatar :name="$reminder->subscription->vendor?->name" class="h-10 w-10 text-xs" />
                             <div class="min-w-0 flex-1">
                                 <a href="{{ route('subscriptions.show', $reminder->subscription) }}" class="block truncate text-sm font-bold text-slate-900">
                                     {{ $reminder->subscription->name }}
                                 </a>
-                                <p class="truncate text-xs text-slate-500">{{ $reminder->subscription->vendor->name }}</p>
+                                <p class="truncate text-xs text-slate-500">{{ $reminder->subscription->vendor?->name }}</p>
                             </div>
                             <span class="{{ $meta['class'] }}">{{ $meta['label'] }}</span>
                         </div>
@@ -221,7 +221,7 @@
                                     </svg>
                                 </a>
                                 <form action="{{ route('reminders.destroy', $reminder) }}" method="POST"
-                                      onsubmit="return confirm('Remove the reminder for &quot;{{ $reminder->subscription->name }}&quot;?')">
+                                      onsubmit="return confirm(@js('Remove the reminder for "'.$reminder->subscription->name.'"?'))">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn-ghost btn-sm !p-2 !text-rose-600 hover:!bg-rose-50" title="Delete">

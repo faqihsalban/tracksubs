@@ -32,7 +32,7 @@
                         <option value="">Select a subscription</option>
                         @foreach ($subscriptions as $subscription)
                             <option value="{{ $subscription->id }}" {{ old('subscription_id') == $subscription->id ? 'selected' : '' }}>
-                                {{ $subscription->name }} — {{ $subscription->vendor->name }} ({{ $subscription->currency }} {{ number_format($subscription->amount, 2) }})
+                                {{ $subscription->name }} — {{ $subscription->vendor?->name }} ({{ $subscription->currency }} {{ number_format($subscription->amount, 2) }})
                             </option>
                         @endforeach
                     </select>

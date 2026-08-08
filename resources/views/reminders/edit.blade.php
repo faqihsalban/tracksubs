@@ -22,12 +22,12 @@
         {{-- Subscription summary --}}
         <div class="card card-pad mb-6">
             <div class="flex items-center gap-4">
-                <x-avatar :name="$subscription->vendor->name" class="h-12 w-12 text-sm" />
+                <x-avatar :name="$subscription->vendor?->name" class="h-12 w-12 text-sm" />
                 <div class="min-w-0 flex-1">
                     <a href="{{ route('subscriptions.show', $subscription) }}" class="block truncate text-base font-bold text-slate-900 hover:text-brand-600">
                         {{ $subscription->name }}
                     </a>
-                    <p class="truncate text-xs text-slate-500">{{ $subscription->vendor->name }}</p>
+                    <p class="truncate text-xs text-slate-500">{{ $subscription->vendor?->name }}</p>
                 </div>
                 <div class="text-right">
                     <p class="text-base font-bold text-slate-900">{{ $subscription->currency === 'USD' ? '$' : 'Rp' }}{{ number_format($subscription->amount, $subscription->currency === 'USD' ? 2 : 0) }}</p>
@@ -87,7 +87,7 @@
 
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
             <form action="{{ route('reminders.destroy', $reminder) }}" method="POST"
-                  onsubmit="return confirm('Remove the reminder for &quot;{{ $subscription->name }}&quot;?')">
+                  onsubmit="return confirm(@js('Remove the reminder for "'.$subscription->name.'"?'))">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn-danger">

@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\CurrencyRate;
 use App\Models\Subscription;
 use App\Models\SubscriptionReminder;
-use App\Models\Vendor;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class SubscriptionController extends Controller
 {
@@ -48,7 +48,7 @@ class SubscriptionController extends Controller
 
     public function create()
     {
-        $vendors = Vendor::all();
+        $vendors = Auth::user()->vendors;
 
         return view('subscriptions.create', compact('vendors'));
     }
@@ -56,7 +56,7 @@ class SubscriptionController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'vendor_id' => 'required|exists:vendors,id',
+            'vendor_id' => ['required', Rule::exists('vendors', 'id')->where('user_id', Auth::id())],
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'amount' => 'required|numeric|min:0.01',
@@ -106,7 +106,7 @@ class SubscriptionController extends Controller
         if ($subscription->user_id !== Auth::id()) {
             abort(403);
         }
-        $vendors = Vendor::all();
+        $vendors = Auth::user()->vendors;
 
         return view('subscriptions.edit', compact('subscription', 'vendors'));
     }
@@ -118,7 +118,7 @@ class SubscriptionController extends Controller
         }
 
         $validated = $request->validate([
-            'vendor_id' => 'required|exists:vendors,id',
+            'vendor_id' => ['required', Rule::exists('vendors', 'id')->where('user_id', Auth::id())],
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'amount' => 'required|numeric|min:0.01',

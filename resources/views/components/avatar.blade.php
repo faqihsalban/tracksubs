@@ -1,7 +1,7 @@
 @props(['name', 'class' => ''])
 
 @php
-    $initials = collect(explode(' ', $name))
+    $initials = collect(explode(' ', $name ?? ''))
         ->map(fn ($word) => strtoupper(Str::substr($word, 0, 1)))
         ->take(2)
         ->implode('');

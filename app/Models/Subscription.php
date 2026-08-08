@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Carbon\Carbon;
 
 class Subscription extends Model
 {
+    use HasFactory;
+
     protected $fillable = ['user_id', 'vendor_id', 'name', 'description', 'amount', 'currency', 'billing_period', 'start_date', 'end_date', 'next_billing_date', 'is_active'];
 
     protected $casts = [
@@ -40,6 +42,7 @@ class Subscription extends Model
     public function getAnnualCost(): float
     {
         $amount = (float) $this->amount;
+
         return match ($this->billing_period) {
             'one-time' => $amount,
             'monthly' => $amount * 12,
@@ -53,7 +56,10 @@ class Subscription extends Model
      */
     public function getDaysUntilBilling(): ?int
     {
-        if (!$this->next_billing_date) return null;
+        if (! $this->next_billing_date) {
+            return null;
+        }
+
         return now()->diffInDays($this->next_billing_date, false);
     }
 }

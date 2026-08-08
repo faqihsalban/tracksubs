@@ -21,7 +21,7 @@
         {{-- Hero card --}}
         <div class="card card-pad">
             <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
-                <x-avatar :name="$subscription->vendor->name" class="h-14 w-14 text-lg" />
+                <x-avatar :name="$subscription->vendor?->name" class="h-14 w-14 text-lg" />
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{{ $subscription->name }}</h1>
@@ -31,12 +31,14 @@
                             <span class="badge-red">Paused</span>
                         @endif
                     </div>
-                    <a href="{{ route('vendors.show', $subscription->vendor) }}" class="mt-1 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand-600">
-                        {{ $subscription->vendor->name }}
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-3.5 w-3.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
-                        </svg>
-                    </a>
+                    @if ($subscription->vendor)
+                        <a href="{{ route('vendors.show', $subscription->vendor) }}" class="mt-1 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand-600">
+                            {{ $subscription->vendor->name }}
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-3.5 w-3.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+                            </svg>
+                        </a>
+                    @endif
                 </div>
 
                 <div class="flex items-center gap-6 sm:flex-col sm:items-end sm:gap-1 sm:text-right">
@@ -54,7 +56,7 @@
                             Edit
                         </a>
                         <form action="{{ route('subscriptions.destroy', $subscription) }}" method="POST"
-                              onsubmit="return confirm('Delete &quot;{{ $subscription->name }}&quot;? This cannot be undone.')">
+                              onsubmit="return confirm(@js('Delete "'.$subscription->name.'"? This cannot be undone.'))">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn-danger btn-sm">
@@ -220,6 +222,7 @@
                 </div>
 
                 {{-- Vendor summary --}}
+                @if ($subscription->vendor)
                 <div class="card card-pad">
                     <div class="flex items-center gap-3">
                         <x-avatar :name="$subscription->vendor->name" class="h-10 w-10 text-xs" />
@@ -240,6 +243,7 @@
                         View vendor page
                     </a>
                 </div>
+                @endif
             </div>
         </div>
     </div>
